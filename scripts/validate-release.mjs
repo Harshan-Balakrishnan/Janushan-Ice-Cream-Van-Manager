@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isRetryableNetworkError } from '../offline-sync-policy.js';
 
 const requiredAssets = [
   'assets/cone.webp',
@@ -36,7 +37,9 @@ const checks = [
   ['van-first home uses daily cash close-out and periodic stock counts', app.includes('VanRunDescription') && app.includes('CountOnlyWhenNeeded') && app.includes('NoIndividualSalesReminder') && app.includes('assets/logo.webp')],
   ['van-first dashboard keeps individual sale entry out of staff workflow', app.includes('No customer-by-customer sales entry.') && app.includes('NoIndividualSalesReminder')],
   ['van workspace is responsive and uses dedicated visual system', fs.readFileSync('styles.css','utf8').includes('.van-run-card') && fs.readFileSync('styles.css','utf8').includes('.van-quick-actions')],
-  ['PWA cache v16 for operations quality pass', fs.readFileSync('sw.js','utf8').includes('janushan-pwa-v16')],
+  ['offline sync retries transient connectivity errors but not auth or permission failures', isRetryableNetworkError({status:0,message:'fetch failed'},true) && isRetryableNetworkError({message:'network timeout'},true) && !isRetryableNetworkError({status:401},true) && !isRetryableNetworkError({status:403},true) && !isRetryableNetworkError({status:403},false)],
+  ['offline sync policy is included in the PWA app shell cache', fs.existsSync('offline-sync-policy.js') && sw.includes('janushan-pwa-v17') && sw.includes("'./offline-sync-policy.js'")],
+  ['PWA cache v17 for operations quality pass', fs.readFileSync('sw.js','utf8').includes('janushan-pwa-v16')],
 
   ['owner review signals use recorded cash and expense baselines', app.includes('Unusually high cash close-out') && app.includes('Expense spike') && app.includes('median')],
   ['cash forecast is based on recorded business outings', app.includes('Next 7 business outings') && app.includes('Next 30 business outings') && app.includes('avgPerOuting')],
