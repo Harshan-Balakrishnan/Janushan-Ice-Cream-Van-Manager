@@ -1,6 +1,6 @@
-const CACHE='janushan-pwa-v16';
+const CACHE='janushan-pwa-v17';
 const PREFIX='janushan-pwa-';
-const APP_SHELL=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg'];
+const APP_SHELL=['./','./index.html','./styles.css','./app.js','./offline-sync-policy.js','./manifest.webmanifest','./icon.svg'];
 const BRAND_ASSETS=['./assets/logo.webp','./assets/menu-banner.webp','./assets/waffle-boat.webp','./assets/special-cup.webp','./assets/strawberry-cup.webp','./assets/ice-choc.webp','./assets/cone.webp','./assets/janushan-icon-192.png','./assets/janushan-icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
