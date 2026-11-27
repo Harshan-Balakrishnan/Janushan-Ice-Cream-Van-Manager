@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+import { isRetryableNetworkError } from './offline-sync-policy.js';
 const db=createClient('https://igmntuedldippelbqgnm.supabase.co','sb_publishable_ir7zS8hV1xUT0sgdVbzrtw_UAPoGkCX');
 const $=s=>document.querySelector(s), id=()=>crypto.randomUUID(), money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dict={
@@ -179,8 +180,7 @@ function restoreSnapshot(uid){
  }catch{return false}
 }
 function isNetworkError(error){
- const message=String(error?.message||error||'').toLowerCase();
- return !navigator.onLine||error?.status===0||error?.status===401||error?.status===403||/fetch|network|timeout|connection|failed to load|load failed/.test(message);
+ return isRetryableNetworkError(error,navigator.onLine);
 }
 function updateNetworkState(){
  const el=$('#net-state');if(!el)return;
